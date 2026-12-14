@@ -1,9 +1,163 @@
 ---
-title: "DC Food Access, Heat, and the Federal Workforce"
-date: "2026-04-29"
-categories: [dc, spatial, food-access]
+title: "The Human Geography of DC on a 100-metre Hex Grid"
+date: "2026-12-14"
+categories: [dc, spatial, food-access, urban-heat]
+description: "5,336 hexagonal cells, 13 public data sources, five clustering methods. Do the city's familiar regions fall out of the data on their own?"
+image: figures/cluster_C3_demographic.png
+code-fold: true
 ---
 
-An interactive exploration of food access in Washington, DC — layering grocery store locations, store hours, urban heat islands, transit coverage, demographics, and the downstream effects of federal workforce reductions on DC's food and restaurant landscape.
+Washington, DC has a mental map that most residents carry around: wealthy
+Upper Northwest, a hot downtown core, a Black middle class in the Northeast,
+and everything east of the Anacostia River. This project asks whether that map
+falls out of public data on its own, without drawing any of the lines by hand.
 
-*Work in progress.*
+It does. Five different clustering methods, run on a grid of 5,336 small cells,
+recover the same handful of regions.
+
+Code on GitHub: [go-vols-baby/dc-food-access](https://github.com/go-vols-baby/dc-food-access).
+
+## The grid
+
+The unit of analysis is a hexagon with a 100-metre apothem, about 2.6 hectares.
+There are 5,336 of them covering the District. Every layer is pushed onto this
+grid: tract-level variables by area-weighted interpolation, point layers by
+nearest-feature distance and counts within walking range, rasters by cell
+mean. The result is one table, 5,336 rows by 62 columns.
+
+::: {.callout-note collapse="true" title="How the grid is built"}
+```r
+library(sf); library(tidyverse)
+
+wards <- read_sf("data/spatial/wards_2022.geojson") |> st_transform(26985)
+dc    <- st_union(wards) |> st_make_valid()
+
+hex <- st_make_grid(dc, cellsize = 200, square = FALSE) |>
+  st_sf(cell_id = seq_along(_), geometry = _) |>
+  st_filter(dc, .predicate = st_intersects)
+
+acs_cell <- st_interpolate_aw(acs[acs_vars], hex, extensive = FALSE)
+d_grocery <- st_distance(st_centroid(hex),
+                         grocery[st_nearest_feature(st_centroid(hex), grocery), ],
+                         by_element = TRUE)
+```
+:::
+
+The 13 sources:
+
+| Source | What it contributes |
+|---|---|
+| DC Open Data | grocery stores, farmers markets, pharmacies, liquor licences, wards, Metro stations, bus stops, tree canopy, water, neighborhood clusters |
+| DC Heat Sensitivity Exposure Index 2018 | heat index, air temperature, impervious surface, tree cover |
+| Census ACS 2019-2023 | income, poverty, race, vehicle access, SNAP |
+| Decennial Census 2000, 2010, 2020 | race by tract over time |
+| GWU Center for Washington Area Studies | block-level census, 1940-1970 |
+| Mapping Inequality | 1937 HOLC grades |
+| USGS 3DEP | elevation, slope, ruggedness |
+| NLCD | impervious surface 2001-2021 |
+| NOAA GHCN-Daily | daily temperature, 1941-2025 |
+| PRISM | monthly precipitation, 1981-2025 |
+| USDA Food Access Research Atlas | low-access tract flags |
+| OpenStreetMap | food points |
+| DC DCRA | business licences |
+
+## Five typologies
+
+Each clustering run uses a different slice of the table. The maps below carry
+no hand-drawn boundaries beyond the ward outlines; the colours are the cluster
+assignments. Names were given after the fact, from where each cluster sits.
+
+**Physical microclimates.** k-means on elevation, slope, canopy, impervious
+surface, air temperature and the urban heat island index. Four physical zones
+come out: the Upper Northwest ridge, the Rock Creek corridor, the downtown core,
+and the riverbottom, with a transitional mid-city band.
+
+![](figures/cluster_C1_physical.png)
+
+**Access.** k-means on distance to grocery, Metro, bus, pharmacy and farmers
+market, plus counts within 500 and 800 metres. A central spine with everything
+close, an inner ring, and a far-east band where the nearest grocery store is
+1.45 km away at the median.
+
+![](figures/cluster_C2_access.png)
+
+**Demographics.** k-means on income, poverty, vehicle access, SNAP receipt,
+race composition and density. This is the map residents already know.
+
+![](figures/cluster_C3_demographic.png)
+
+| Region | Cells | Median income | Poverty | Canopy | Air temp |
+|---|---:|---:|---:|---:|---:|
+| Upper Northwest | 872 | $231,000 | 4% | 55% | 33.1 C |
+| Inner West | 1,283 | $144,000 | 8% | 30% | 34.7 C |
+| North Central | 384 | $104,000 | 14% | 30% | 35.4 C |
+| Northeast | 710 | $99,000 | 10% | 34% | 34.6 C |
+| East of the River | 1,172 | $57,000 | 25% | 33% | 34.4 C |
+
+**Combined.** Principal components over all three feature sets, then HDBSCAN.
+Density-based clustering is conservative: it separates the Federal Mall and
+riverfront from everything else and leaves most of the city as one class plus
+noise.
+
+![](figures/cluster_C4_combined.png)
+
+**Hierarchical.** Ward-linkage agglomerative clustering on the same combined
+features, cut at five. It recovers the demographic regions and adds a Federal
+Core class that k-means absorbs into its neighbours.
+
+![](figures/cluster_C6_hierarchical.png)
+
+A sixth method, spatially constrained SKATER clustering, is written but not
+run. Its minimum spanning tree is too slow on the full grid.
+
+## Composite burden
+
+Before the hex grid, the project scored every census tract on four things:
+heat sensitivity, poverty rate, distance to the nearest grocery store, and the
+share of households without a vehicle. Each is rescaled to 0-1 and the four are
+averaged. The worst tracts are in Wards 7 and 8 and along the Anacostia.
+
+![](figures/composite_burden_map.png)
+
+## What the grid says
+
+**Grocery access is a distance problem east of the river.** 55% of cells are
+more than 800 metres from the nearest grocery store, and 19% are more than a
+mile. The median cell in Ward 1 is 380 metres away. In Ward 8 it is 1,440.
+
+![](figures/grocery_distance.png)
+
+**Heat follows canopy, and canopy follows income.** Across cells, mean air
+temperature and tree canopy correlate at -0.68. Ward 3 has a median canopy of
+52% and a median summer air temperature of 33.6 C. Ward 1 has 16% canopy and
+35.5 C. The city's own heat sensitivity index correlates at 0.64 with the share
+of residents who are Black. Between 2011 and 2020, 472 cells lost more than
+five percentage points of canopy.
+
+![](figures/heat_sensitivity.png)
+
+**The regions have a long memory.** In 1940 the median cell was 0% non-white.
+By 1970 it was 81%. The median cell was 70% Black in 2000, 67% in 2010, and
+49% in 2020. The 2000-2020 change is close to a mirror image of 1940-1970.
+
+Cell values are area-weighted from tracts, so the medians above describe
+land, not people.
+
+## Interactive explorer
+
+Grocery stores, active and cancelled liquor licences, and four tract
+choropleths. The filters drive both the map and the table.
+[Open full screen](explorer/index.html).
+
+```{=html}
+<iframe src="explorer/index.html" width="100%" height="900" style="border:1px solid #ddd; border-radius:6px"></iframe>
+```
+
+## Downloads
+
+- [Cluster packet](downloads/cluster_packet.pdf), 9 pages: the five cluster systems with centroid tables
+- [Neighborhood cards](downloads/neighborhood_cards.pdf), 5 pages: profile cards for five central-DC neighborhoods
+- [Heat and poverty packet](downloads/heat_poverty_packet.pdf), 10 pages: scatter plots by ward and tract
+- [Human Geography packet](https://github.com/go-vols-baby/dc-food-access/blob/main/paper/cluster_packets/main_packet.pdf), 59 pages, 34 MB: one map and one table per variable, hosted on GitHub
+
+Built in R with sf, tidyverse, tidycensus, leaflet and Quarto.

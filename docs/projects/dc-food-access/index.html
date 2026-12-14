@@ -6,9 +6,10 @@
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
-<meta name="dcterms.date" content="2026-04-29">
+<meta name="dcterms.date" content="2026-12-14">
+<meta name="description" content="5,336 hexagonal cells, 13 public data sources, five clustering methods. Do the city’s familiar regions fall out of the data on their own?">
 
-<title>DC Food Access, Heat, and the Federal Workforce – Data &amp; Policy</title>
+<title>The Human Geography of DC on a 100-metre Hex Grid – Data &amp; Policy</title>
 <style>
 /* Default styles provided by pandoc.
 ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
@@ -167,22 +168,39 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
 <!-- sidebar -->
 <!-- margin-sidebar -->
-    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar zindex-bottom">
-        
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">On this page</h2>
+   
+  <ul>
+  <li><a href="#the-grid" id="toc-the-grid" class="nav-link active" data-scroll-target="#the-grid">The grid</a></li>
+  <li><a href="#five-typologies" id="toc-five-typologies" class="nav-link" data-scroll-target="#five-typologies">Five typologies</a></li>
+  <li><a href="#composite-burden" id="toc-composite-burden" class="nav-link" data-scroll-target="#composite-burden">Composite burden</a></li>
+  <li><a href="#what-the-grid-says" id="toc-what-the-grid-says" class="nav-link" data-scroll-target="#what-the-grid-says">What the grid says</a></li>
+  <li><a href="#interactive-explorer" id="toc-interactive-explorer" class="nav-link" data-scroll-target="#interactive-explorer">Interactive explorer</a></li>
+  <li><a href="#downloads" id="toc-downloads" class="nav-link" data-scroll-target="#downloads">Downloads</a></li>
+  </ul>
+</nav>
     </div>
 <!-- main -->
 <main class="content" id="quarto-document-content">
 
 <header id="title-block-header" class="quarto-title-block default">
 <div class="quarto-title">
-<div class="quarto-title-block"><div><h1 class="title">DC Food Access, Heat, and the Federal Workforce</h1><button type="button" class="btn code-tools-button" id="quarto-code-tools-source"><i class="bi"></i> Code</button></div></div>
+<div class="quarto-title-block"><div><h1 class="title">The Human Geography of DC on a 100-metre Hex Grid</h1><button type="button" class="btn code-tools-button" id="quarto-code-tools-source"><i class="bi"></i> Code</button></div></div>
   <div class="quarto-categories">
     <div class="quarto-category">dc</div>
     <div class="quarto-category">spatial</div>
     <div class="quarto-category">food-access</div>
+    <div class="quarto-category">urban-heat</div>
   </div>
   </div>
 
+<div>
+  <div class="description">
+    5,336 hexagonal cells, 13 public data sources, five clustering methods. Do the city’s familiar regions fall out of the data on their own?
+  </div>
+</div>
 
 
 <div class="quarto-title-meta">
@@ -191,7 +209,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     <div>
     <div class="quarto-title-meta-heading">Published</div>
     <div class="quarto-title-meta-contents">
-      <p class="date">April 29, 2026</p>
+      <p class="date">December 14, 2026</p>
     </div>
   </div>
   
@@ -203,12 +221,210 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </header>
 
 
-<p>An interactive exploration of food access in Washington, DC — layering grocery store locations, store hours, urban heat islands, transit coverage, demographics, and the downstream effects of federal workforce reductions on DC’s food and restaurant landscape.</p>
-<p><em>Work in progress.</em></p>
+<p>Washington, DC has a mental map that most residents carry around: wealthy Upper Northwest, a hot downtown core, a Black middle class in the Northeast, and everything east of the Anacostia River. This project asks whether that map falls out of public data on its own, without drawing any of the lines by hand.</p>
+<p>It does. Five different clustering methods, run on a grid of 5,336 small cells, recover the same handful of regions.</p>
+<p>Code on GitHub: <a href="https://github.com/go-vols-baby/dc-food-access">go-vols-baby/dc-food-access</a>.</p>
+<section id="the-grid" class="level2">
+<h2 class="anchored" data-anchor-id="the-grid">The grid</h2>
+<p>The unit of analysis is a hexagon with a 100-metre apothem, about 2.6 hectares. There are 5,336 of them covering the District. Every layer is pushed onto this grid: tract-level variables by area-weighted interpolation, point layers by nearest-feature distance and counts within walking range, rasters by cell mean. The result is one table, 5,336 rows by 62 columns.</p>
+<div class="callout callout-style-default callout-note callout-titled" title="How the grid is built">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-1-contents" aria-controls="callout-1" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>How the grid is built
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-1" class="callout-1-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(sf); <span class="fu">library</span>(tidyverse)</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>wards <span class="ot">&lt;-</span> <span class="fu">read_sf</span>(<span class="st">"data/spatial/wards_2022.geojson"</span>) <span class="sc">|&gt;</span> <span class="fu">st_transform</span>(<span class="dv">26985</span>)</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>dc    <span class="ot">&lt;-</span> <span class="fu">st_union</span>(wards) <span class="sc">|&gt;</span> <span class="fu">st_make_valid</span>()</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>hex <span class="ot">&lt;-</span> <span class="fu">st_make_grid</span>(dc, <span class="at">cellsize =</span> <span class="dv">200</span>, <span class="at">square =</span> <span class="cn">FALSE</span>) <span class="sc">|&gt;</span></span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">st_sf</span>(<span class="at">cell_id =</span> <span class="fu">seq_along</span>(_), <span class="at">geometry =</span> _) <span class="sc">|&gt;</span></span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">st_filter</span>(dc, <span class="at">.predicate =</span> st_intersects)</span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>acs_cell <span class="ot">&lt;-</span> <span class="fu">st_interpolate_aw</span>(acs[acs_vars], hex, <span class="at">extensive =</span> <span class="cn">FALSE</span>)</span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>d_grocery <span class="ot">&lt;-</span> <span class="fu">st_distance</span>(<span class="fu">st_centroid</span>(hex),</span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>                         grocery[<span class="fu">st_nearest_feature</span>(<span class="fu">st_centroid</span>(hex), grocery), ],</span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a>                         <span class="at">by_element =</span> <span class="cn">TRUE</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</div>
+</div>
+<p>The 13 sources:</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Source</th>
+<th>What it contributes</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>DC Open Data</td>
+<td>grocery stores, farmers markets, pharmacies, liquor licences, wards, Metro stations, bus stops, tree canopy, water, neighborhood clusters</td>
+</tr>
+<tr class="even">
+<td>DC Heat Sensitivity Exposure Index 2018</td>
+<td>heat index, air temperature, impervious surface, tree cover</td>
+</tr>
+<tr class="odd">
+<td>Census ACS 2019-2023</td>
+<td>income, poverty, race, vehicle access, SNAP</td>
+</tr>
+<tr class="even">
+<td>Decennial Census 2000, 2010, 2020</td>
+<td>race by tract over time</td>
+</tr>
+<tr class="odd">
+<td>GWU Center for Washington Area Studies</td>
+<td>block-level census, 1940-1970</td>
+</tr>
+<tr class="even">
+<td>Mapping Inequality</td>
+<td>1937 HOLC grades</td>
+</tr>
+<tr class="odd">
+<td>USGS 3DEP</td>
+<td>elevation, slope, ruggedness</td>
+</tr>
+<tr class="even">
+<td>NLCD</td>
+<td>impervious surface 2001-2021</td>
+</tr>
+<tr class="odd">
+<td>NOAA GHCN-Daily</td>
+<td>daily temperature, 1941-2025</td>
+</tr>
+<tr class="even">
+<td>PRISM</td>
+<td>monthly precipitation, 1981-2025</td>
+</tr>
+<tr class="odd">
+<td>USDA Food Access Research Atlas</td>
+<td>low-access tract flags</td>
+</tr>
+<tr class="even">
+<td>OpenStreetMap</td>
+<td>food points</td>
+</tr>
+<tr class="odd">
+<td>DC DCRA</td>
+<td>business licences</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="five-typologies" class="level2">
+<h2 class="anchored" data-anchor-id="five-typologies">Five typologies</h2>
+<p>Each clustering run uses a different slice of the table. The maps below carry no hand-drawn boundaries beyond the ward outlines; the colours are the cluster assignments. Names were given after the fact, from where each cluster sits.</p>
+<p><strong>Physical microclimates.</strong> k-means on elevation, slope, canopy, impervious surface, air temperature and the urban heat island index. Four physical zones come out: the Upper Northwest ridge, the Rock Creek corridor, the downtown core, and the riverbottom, with a transitional mid-city band.</p>
+<p><img src="figures/cluster_C1_physical.png" class="img-fluid"></p>
+<p><strong>Access.</strong> k-means on distance to grocery, Metro, bus, pharmacy and farmers market, plus counts within 500 and 800 metres. A central spine with everything close, an inner ring, and a far-east band where the nearest grocery store is 1.45 km away at the median.</p>
+<p><img src="figures/cluster_C2_access.png" class="img-fluid"></p>
+<p><strong>Demographics.</strong> k-means on income, poverty, vehicle access, SNAP receipt, race composition and density. This is the map residents already know.</p>
+<p><img src="figures/cluster_C3_demographic.png" class="img-fluid"></p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>Region</th>
+<th style="text-align: right;">Cells</th>
+<th style="text-align: right;">Median income</th>
+<th style="text-align: right;">Poverty</th>
+<th style="text-align: right;">Canopy</th>
+<th style="text-align: right;">Air temp</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Upper Northwest</td>
+<td style="text-align: right;">872</td>
+<td style="text-align: right;">$231,000</td>
+<td style="text-align: right;">4%</td>
+<td style="text-align: right;">55%</td>
+<td style="text-align: right;">33.1 C</td>
+</tr>
+<tr class="even">
+<td>Inner West</td>
+<td style="text-align: right;">1,283</td>
+<td style="text-align: right;">$144,000</td>
+<td style="text-align: right;">8%</td>
+<td style="text-align: right;">30%</td>
+<td style="text-align: right;">34.7 C</td>
+</tr>
+<tr class="odd">
+<td>North Central</td>
+<td style="text-align: right;">384</td>
+<td style="text-align: right;">$104,000</td>
+<td style="text-align: right;">14%</td>
+<td style="text-align: right;">30%</td>
+<td style="text-align: right;">35.4 C</td>
+</tr>
+<tr class="even">
+<td>Northeast</td>
+<td style="text-align: right;">710</td>
+<td style="text-align: right;">$99,000</td>
+<td style="text-align: right;">10%</td>
+<td style="text-align: right;">34%</td>
+<td style="text-align: right;">34.6 C</td>
+</tr>
+<tr class="odd">
+<td>East of the River</td>
+<td style="text-align: right;">1,172</td>
+<td style="text-align: right;">$57,000</td>
+<td style="text-align: right;">25%</td>
+<td style="text-align: right;">33%</td>
+<td style="text-align: right;">34.4 C</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Combined.</strong> Principal components over all three feature sets, then HDBSCAN. Density-based clustering is conservative: it separates the Federal Mall and riverfront from everything else and leaves most of the city as one class plus noise.</p>
+<p><img src="figures/cluster_C4_combined.png" class="img-fluid"></p>
+<p><strong>Hierarchical.</strong> Ward-linkage agglomerative clustering on the same combined features, cut at five. It recovers the demographic regions and adds a Federal Core class that k-means absorbs into its neighbours.</p>
+<p><img src="figures/cluster_C6_hierarchical.png" class="img-fluid"></p>
+<p>A sixth method, spatially constrained SKATER clustering, is written but not run. Its minimum spanning tree is too slow on the full grid.</p>
+</section>
+<section id="composite-burden" class="level2">
+<h2 class="anchored" data-anchor-id="composite-burden">Composite burden</h2>
+<p>Before the hex grid, the project scored every census tract on four things: heat sensitivity, poverty rate, distance to the nearest grocery store, and the share of households without a vehicle. Each is rescaled to 0-1 and the four are averaged. The worst tracts are in Wards 7 and 8 and along the Anacostia.</p>
+<p><img src="figures/composite_burden_map.png" class="img-fluid"></p>
+</section>
+<section id="what-the-grid-says" class="level2">
+<h2 class="anchored" data-anchor-id="what-the-grid-says">What the grid says</h2>
+<p><strong>Grocery access is a distance problem east of the river.</strong> 55% of cells are more than 800 metres from the nearest grocery store, and 19% are more than a mile. The median cell in Ward 1 is 380 metres away. In Ward 8 it is 1,440.</p>
+<p><img src="figures/grocery_distance.png" class="img-fluid"></p>
+<p><strong>Heat follows canopy, and canopy follows income.</strong> Across cells, mean air temperature and tree canopy correlate at -0.68. Ward 3 has a median canopy of 52% and a median summer air temperature of 33.6 C. Ward 1 has 16% canopy and 35.5 C. The city’s own heat sensitivity index correlates at 0.64 with the share of residents who are Black. Between 2011 and 2020, 472 cells lost more than five percentage points of canopy.</p>
+<p><img src="figures/heat_sensitivity.png" class="img-fluid"></p>
+<p><strong>The regions have a long memory.</strong> In 1940 the median cell was 0% non-white. By 1970 it was 81%. The median cell was 70% Black in 2000, 67% in 2010, and 49% in 2020. The 2000-2020 change is close to a mirror image of 1940-1970.</p>
+<p>Cell values are area-weighted from tracts, so the medians above describe land, not people.</p>
+</section>
+<section id="interactive-explorer" class="level2">
+<h2 class="anchored" data-anchor-id="interactive-explorer">Interactive explorer</h2>
+<p>Grocery stores, active and cancelled liquor licences, and four tract choropleths. The filters drive both the map and the table. <a href="explorer/index.html">Open full screen</a>.</p>
+<iframe src="explorer/index.html" width="100%" height="900" style="border:1px solid #ddd; border-radius:6px"></iframe>
+</section>
+<section id="downloads" class="level2">
+<h2 class="anchored" data-anchor-id="downloads">Downloads</h2>
+<ul>
+<li><a href="downloads/cluster_packet.pdf">Cluster packet</a>, 9 pages: the five cluster systems with centroid tables</li>
+<li><a href="downloads/neighborhood_cards.pdf">Neighborhood cards</a>, 5 pages: profile cards for five central-DC neighborhoods</li>
+<li><a href="downloads/heat_poverty_packet.pdf">Heat and poverty packet</a>, 10 pages: scatter plots by ward and tract</li>
+<li><a href="https://github.com/go-vols-baby/dc-food-access/blob/main/paper/cluster_packets/main_packet.pdf">Human Geography packet</a>, 59 pages, 34 MB: one map and one table per variable, hosted on GitHub</li>
+</ul>
+<p>Built in R with sf, tidyverse, tidycensus, leaflet and Quarto.</p>
 
 
 <!-- -->
 
+</section>
 
 </main> <!-- /main -->
 <script id="quarto-html-after-body" type="application/javascript">
@@ -662,15 +878,169 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     }
   });
   </script><div class="modal fade" id="quarto-embedded-source-code-modal" tabindex="-1" aria-labelledby="quarto-embedded-source-code-modal-label" aria-hidden="true"><div class="modal-dialog modal-dialog-scrollable"><div class="modal-content"><div class="modal-header"><h5 class="modal-title" id="quarto-embedded-source-code-modal-label">Source Code</h5><button class="btn-close" data-bs-dismiss="modal"></button></div><div class="modal-body"><div class="">
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1" data-shortcodes="false"><pre class="sourceCode markdown code-with-copy"><code class="sourceCode markdown"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="co">---</span></span>
-<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="an">title:</span><span class="co"> "DC Food Access, Heat, and the Federal Workforce"</span></span>
-<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="an">date:</span><span class="co"> "2026-04-29"</span></span>
-<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="an">categories:</span><span class="co"> [dc, spatial, food-access]</span></span>
-<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="co">---</span></span>
-<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>An interactive exploration of food access in Washington, DC — layering grocery store locations, store hours, urban heat islands, transit coverage, demographics, and the downstream effects of federal workforce reductions on DC's food and restaurant landscape.</span>
-<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>*Work in progress.*</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button" data-in-quarto-modal=""><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2" data-shortcodes="false"><pre class="sourceCode markdown code-with-copy"><code class="sourceCode markdown"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="co">---</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="an">title:</span><span class="co"> "The Human Geography of DC on a 100-metre Hex Grid"</span></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="an">date:</span><span class="co"> "2026-12-14"</span></span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a><span class="an">categories:</span><span class="co"> [dc, spatial, food-access, urban-heat]</span></span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a><span class="an">description:</span><span class="co"> "5,336 hexagonal cells, 13 public data sources, five clustering methods. Do the city's familiar regions fall out of the data on their own?"</span></span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a><span class="an">image:</span><span class="co"> figures/cluster_C3_demographic.png</span></span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a><span class="an">code-fold:</span><span class="co"> true</span></span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a><span class="co">---</span></span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a>Washington, DC has a mental map that most residents carry around: wealthy</span>
+<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a>Upper Northwest, a hot downtown core, a Black middle class in the Northeast,</span>
+<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a>and everything east of the Anacostia River. This project asks whether that map</span>
+<span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a>falls out of public data on its own, without drawing any of the lines by hand.</span>
+<span id="cb2-14"><a href="#cb2-14" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-15"><a href="#cb2-15" aria-hidden="true" tabindex="-1"></a>It does. Five different clustering methods, run on a grid of 5,336 small cells,</span>
+<span id="cb2-16"><a href="#cb2-16" aria-hidden="true" tabindex="-1"></a>recover the same handful of regions.</span>
+<span id="cb2-17"><a href="#cb2-17" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-18"><a href="#cb2-18" aria-hidden="true" tabindex="-1"></a>Code on GitHub: <span class="co">[</span><span class="ot">go-vols-baby/dc-food-access</span><span class="co">](https://github.com/go-vols-baby/dc-food-access)</span>.</span>
+<span id="cb2-19"><a href="#cb2-19" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-20"><a href="#cb2-20" aria-hidden="true" tabindex="-1"></a><span class="fu">## The grid</span></span>
+<span id="cb2-21"><a href="#cb2-21" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-22"><a href="#cb2-22" aria-hidden="true" tabindex="-1"></a>The unit of analysis is a hexagon with a 100-metre apothem, about 2.6 hectares.</span>
+<span id="cb2-23"><a href="#cb2-23" aria-hidden="true" tabindex="-1"></a>There are 5,336 of them covering the District. Every layer is pushed onto this</span>
+<span id="cb2-24"><a href="#cb2-24" aria-hidden="true" tabindex="-1"></a>grid: tract-level variables by area-weighted interpolation, point layers by</span>
+<span id="cb2-25"><a href="#cb2-25" aria-hidden="true" tabindex="-1"></a>nearest-feature distance and counts within walking range, rasters by cell</span>
+<span id="cb2-26"><a href="#cb2-26" aria-hidden="true" tabindex="-1"></a>mean. The result is one table, 5,336 rows by 62 columns.</span>
+<span id="cb2-27"><a href="#cb2-27" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-28"><a href="#cb2-28" aria-hidden="true" tabindex="-1"></a>::: {.callout-note collapse="true" title="How the grid is built"}</span>
+<span id="cb2-29"><a href="#cb2-29" aria-hidden="true" tabindex="-1"></a><span class="in">```r</span></span>
+<span id="cb2-30"><a href="#cb2-30" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(sf); <span class="fu">library</span>(tidyverse)</span>
+<span id="cb2-31"><a href="#cb2-31" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-32"><a href="#cb2-32" aria-hidden="true" tabindex="-1"></a>wards <span class="ot">&lt;-</span> <span class="fu">read_sf</span>(<span class="st">"data/spatial/wards_2022.geojson"</span>) <span class="sc">|&gt;</span> <span class="fu">st_transform</span>(<span class="dv">26985</span>)</span>
+<span id="cb2-33"><a href="#cb2-33" aria-hidden="true" tabindex="-1"></a>dc    <span class="ot">&lt;-</span> <span class="fu">st_union</span>(wards) <span class="sc">|&gt;</span> <span class="fu">st_make_valid</span>()</span>
+<span id="cb2-34"><a href="#cb2-34" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-35"><a href="#cb2-35" aria-hidden="true" tabindex="-1"></a>hex <span class="ot">&lt;-</span> <span class="fu">st_make_grid</span>(dc, <span class="at">cellsize =</span> <span class="dv">200</span>, <span class="at">square =</span> <span class="cn">FALSE</span>) <span class="sc">|&gt;</span></span>
+<span id="cb2-36"><a href="#cb2-36" aria-hidden="true" tabindex="-1"></a>  <span class="fu">st_sf</span>(<span class="at">cell_id =</span> <span class="fu">seq_along</span>(_), <span class="at">geometry =</span> _) <span class="sc">|&gt;</span></span>
+<span id="cb2-37"><a href="#cb2-37" aria-hidden="true" tabindex="-1"></a>  <span class="fu">st_filter</span>(dc, <span class="at">.predicate =</span> st_intersects)</span>
+<span id="cb2-38"><a href="#cb2-38" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-39"><a href="#cb2-39" aria-hidden="true" tabindex="-1"></a>acs_cell <span class="ot">&lt;-</span> <span class="fu">st_interpolate_aw</span>(acs[acs_vars], hex, <span class="at">extensive =</span> <span class="cn">FALSE</span>)</span>
+<span id="cb2-40"><a href="#cb2-40" aria-hidden="true" tabindex="-1"></a>d_grocery <span class="ot">&lt;-</span> <span class="fu">st_distance</span>(<span class="fu">st_centroid</span>(hex),</span>
+<span id="cb2-41"><a href="#cb2-41" aria-hidden="true" tabindex="-1"></a>                         grocery[<span class="fu">st_nearest_feature</span>(<span class="fu">st_centroid</span>(hex), grocery), ],</span>
+<span id="cb2-42"><a href="#cb2-42" aria-hidden="true" tabindex="-1"></a>                         <span class="at">by_element =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb2-43"><a href="#cb2-43" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb2-44"><a href="#cb2-44" aria-hidden="true" tabindex="-1"></a>:::</span>
+<span id="cb2-45"><a href="#cb2-45" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-46"><a href="#cb2-46" aria-hidden="true" tabindex="-1"></a>The 13 sources:</span>
+<span id="cb2-47"><a href="#cb2-47" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-48"><a href="#cb2-48" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> Source <span class="pp">|</span> What it contributes <span class="pp">|</span></span>
+<span id="cb2-49"><a href="#cb2-49" aria-hidden="true" tabindex="-1"></a><span class="pp">|---|---|</span></span>
+<span id="cb2-50"><a href="#cb2-50" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> DC Open Data <span class="pp">|</span> grocery stores, farmers markets, pharmacies, liquor licences, wards, Metro stations, bus stops, tree canopy, water, neighborhood clusters <span class="pp">|</span></span>
+<span id="cb2-51"><a href="#cb2-51" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> DC Heat Sensitivity Exposure Index 2018 <span class="pp">|</span> heat index, air temperature, impervious surface, tree cover <span class="pp">|</span></span>
+<span id="cb2-52"><a href="#cb2-52" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> Census ACS 2019-2023 <span class="pp">|</span> income, poverty, race, vehicle access, SNAP <span class="pp">|</span></span>
+<span id="cb2-53"><a href="#cb2-53" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> Decennial Census 2000, 2010, 2020 <span class="pp">|</span> race by tract over time <span class="pp">|</span></span>
+<span id="cb2-54"><a href="#cb2-54" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> GWU Center for Washington Area Studies <span class="pp">|</span> block-level census, 1940-1970 <span class="pp">|</span></span>
+<span id="cb2-55"><a href="#cb2-55" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> Mapping Inequality <span class="pp">|</span> 1937 HOLC grades <span class="pp">|</span></span>
+<span id="cb2-56"><a href="#cb2-56" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> USGS 3DEP <span class="pp">|</span> elevation, slope, ruggedness <span class="pp">|</span></span>
+<span id="cb2-57"><a href="#cb2-57" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> NLCD <span class="pp">|</span> impervious surface 2001-2021 <span class="pp">|</span></span>
+<span id="cb2-58"><a href="#cb2-58" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> NOAA GHCN-Daily <span class="pp">|</span> daily temperature, 1941-2025 <span class="pp">|</span></span>
+<span id="cb2-59"><a href="#cb2-59" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> PRISM <span class="pp">|</span> monthly precipitation, 1981-2025 <span class="pp">|</span></span>
+<span id="cb2-60"><a href="#cb2-60" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> USDA Food Access Research Atlas <span class="pp">|</span> low-access tract flags <span class="pp">|</span></span>
+<span id="cb2-61"><a href="#cb2-61" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> OpenStreetMap <span class="pp">|</span> food points <span class="pp">|</span></span>
+<span id="cb2-62"><a href="#cb2-62" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> DC DCRA <span class="pp">|</span> business licences <span class="pp">|</span></span>
+<span id="cb2-63"><a href="#cb2-63" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-64"><a href="#cb2-64" aria-hidden="true" tabindex="-1"></a><span class="fu">## Five typologies</span></span>
+<span id="cb2-65"><a href="#cb2-65" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-66"><a href="#cb2-66" aria-hidden="true" tabindex="-1"></a>Each clustering run uses a different slice of the table. The maps below carry</span>
+<span id="cb2-67"><a href="#cb2-67" aria-hidden="true" tabindex="-1"></a>no hand-drawn boundaries beyond the ward outlines; the colours are the cluster</span>
+<span id="cb2-68"><a href="#cb2-68" aria-hidden="true" tabindex="-1"></a>assignments. Names were given after the fact, from where each cluster sits.</span>
+<span id="cb2-69"><a href="#cb2-69" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-70"><a href="#cb2-70" aria-hidden="true" tabindex="-1"></a>**Physical microclimates.** k-means on elevation, slope, canopy, impervious</span>
+<span id="cb2-71"><a href="#cb2-71" aria-hidden="true" tabindex="-1"></a>surface, air temperature and the urban heat island index. Four physical zones</span>
+<span id="cb2-72"><a href="#cb2-72" aria-hidden="true" tabindex="-1"></a>come out: the Upper Northwest ridge, the Rock Creek corridor, the downtown core,</span>
+<span id="cb2-73"><a href="#cb2-73" aria-hidden="true" tabindex="-1"></a>and the riverbottom, with a transitional mid-city band.</span>
+<span id="cb2-74"><a href="#cb2-74" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-75"><a href="#cb2-75" aria-hidden="true" tabindex="-1"></a><span class="al">![](figures/cluster_C1_physical.png)</span></span>
+<span id="cb2-76"><a href="#cb2-76" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-77"><a href="#cb2-77" aria-hidden="true" tabindex="-1"></a>**Access.** k-means on distance to grocery, Metro, bus, pharmacy and farmers</span>
+<span id="cb2-78"><a href="#cb2-78" aria-hidden="true" tabindex="-1"></a>market, plus counts within 500 and 800 metres. A central spine with everything</span>
+<span id="cb2-79"><a href="#cb2-79" aria-hidden="true" tabindex="-1"></a>close, an inner ring, and a far-east band where the nearest grocery store is</span>
+<span id="cb2-80"><a href="#cb2-80" aria-hidden="true" tabindex="-1"></a>1.45 km away at the median.</span>
+<span id="cb2-81"><a href="#cb2-81" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-82"><a href="#cb2-82" aria-hidden="true" tabindex="-1"></a><span class="al">![](figures/cluster_C2_access.png)</span></span>
+<span id="cb2-83"><a href="#cb2-83" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-84"><a href="#cb2-84" aria-hidden="true" tabindex="-1"></a>**Demographics.** k-means on income, poverty, vehicle access, SNAP receipt,</span>
+<span id="cb2-85"><a href="#cb2-85" aria-hidden="true" tabindex="-1"></a>race composition and density. This is the map residents already know.</span>
+<span id="cb2-86"><a href="#cb2-86" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-87"><a href="#cb2-87" aria-hidden="true" tabindex="-1"></a><span class="al">![](figures/cluster_C3_demographic.png)</span></span>
+<span id="cb2-88"><a href="#cb2-88" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-89"><a href="#cb2-89" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> Region <span class="pp">|</span> Cells <span class="pp">|</span> Median income <span class="pp">|</span> Poverty <span class="pp">|</span> Canopy <span class="pp">|</span> Air temp <span class="pp">|</span></span>
+<span id="cb2-90"><a href="#cb2-90" aria-hidden="true" tabindex="-1"></a><span class="pp">|---|---:|---:|---:|---:|---:|</span></span>
+<span id="cb2-91"><a href="#cb2-91" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> Upper Northwest <span class="pp">|</span> 872 <span class="pp">|</span> $231,000 <span class="pp">|</span> 4% <span class="pp">|</span> 55% <span class="pp">|</span> 33.1 C <span class="pp">|</span></span>
+<span id="cb2-92"><a href="#cb2-92" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> Inner West <span class="pp">|</span> 1,283 <span class="pp">|</span> $144,000 <span class="pp">|</span> 8% <span class="pp">|</span> 30% <span class="pp">|</span> 34.7 C <span class="pp">|</span></span>
+<span id="cb2-93"><a href="#cb2-93" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> North Central <span class="pp">|</span> 384 <span class="pp">|</span> $104,000 <span class="pp">|</span> 14% <span class="pp">|</span> 30% <span class="pp">|</span> 35.4 C <span class="pp">|</span></span>
+<span id="cb2-94"><a href="#cb2-94" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> Northeast <span class="pp">|</span> 710 <span class="pp">|</span> $99,000 <span class="pp">|</span> 10% <span class="pp">|</span> 34% <span class="pp">|</span> 34.6 C <span class="pp">|</span></span>
+<span id="cb2-95"><a href="#cb2-95" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> East of the River <span class="pp">|</span> 1,172 <span class="pp">|</span> $57,000 <span class="pp">|</span> 25% <span class="pp">|</span> 33% <span class="pp">|</span> 34.4 C <span class="pp">|</span></span>
+<span id="cb2-96"><a href="#cb2-96" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-97"><a href="#cb2-97" aria-hidden="true" tabindex="-1"></a>**Combined.** Principal components over all three feature sets, then HDBSCAN.</span>
+<span id="cb2-98"><a href="#cb2-98" aria-hidden="true" tabindex="-1"></a>Density-based clustering is conservative: it separates the Federal Mall and</span>
+<span id="cb2-99"><a href="#cb2-99" aria-hidden="true" tabindex="-1"></a>riverfront from everything else and leaves most of the city as one class plus</span>
+<span id="cb2-100"><a href="#cb2-100" aria-hidden="true" tabindex="-1"></a>noise.</span>
+<span id="cb2-101"><a href="#cb2-101" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-102"><a href="#cb2-102" aria-hidden="true" tabindex="-1"></a><span class="al">![](figures/cluster_C4_combined.png)</span></span>
+<span id="cb2-103"><a href="#cb2-103" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-104"><a href="#cb2-104" aria-hidden="true" tabindex="-1"></a>**Hierarchical.** Ward-linkage agglomerative clustering on the same combined</span>
+<span id="cb2-105"><a href="#cb2-105" aria-hidden="true" tabindex="-1"></a>features, cut at five. It recovers the demographic regions and adds a Federal</span>
+<span id="cb2-106"><a href="#cb2-106" aria-hidden="true" tabindex="-1"></a>Core class that k-means absorbs into its neighbours.</span>
+<span id="cb2-107"><a href="#cb2-107" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-108"><a href="#cb2-108" aria-hidden="true" tabindex="-1"></a><span class="al">![](figures/cluster_C6_hierarchical.png)</span></span>
+<span id="cb2-109"><a href="#cb2-109" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-110"><a href="#cb2-110" aria-hidden="true" tabindex="-1"></a>A sixth method, spatially constrained SKATER clustering, is written but not</span>
+<span id="cb2-111"><a href="#cb2-111" aria-hidden="true" tabindex="-1"></a>run. Its minimum spanning tree is too slow on the full grid.</span>
+<span id="cb2-112"><a href="#cb2-112" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-113"><a href="#cb2-113" aria-hidden="true" tabindex="-1"></a><span class="fu">## Composite burden</span></span>
+<span id="cb2-114"><a href="#cb2-114" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-115"><a href="#cb2-115" aria-hidden="true" tabindex="-1"></a>Before the hex grid, the project scored every census tract on four things:</span>
+<span id="cb2-116"><a href="#cb2-116" aria-hidden="true" tabindex="-1"></a>heat sensitivity, poverty rate, distance to the nearest grocery store, and the</span>
+<span id="cb2-117"><a href="#cb2-117" aria-hidden="true" tabindex="-1"></a>share of households without a vehicle. Each is rescaled to 0-1 and the four are</span>
+<span id="cb2-118"><a href="#cb2-118" aria-hidden="true" tabindex="-1"></a>averaged. The worst tracts are in Wards 7 and 8 and along the Anacostia.</span>
+<span id="cb2-119"><a href="#cb2-119" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-120"><a href="#cb2-120" aria-hidden="true" tabindex="-1"></a><span class="al">![](figures/composite_burden_map.png)</span></span>
+<span id="cb2-121"><a href="#cb2-121" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-122"><a href="#cb2-122" aria-hidden="true" tabindex="-1"></a><span class="fu">## What the grid says</span></span>
+<span id="cb2-123"><a href="#cb2-123" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-124"><a href="#cb2-124" aria-hidden="true" tabindex="-1"></a>**Grocery access is a distance problem east of the river.** 55% of cells are</span>
+<span id="cb2-125"><a href="#cb2-125" aria-hidden="true" tabindex="-1"></a>more than 800 metres from the nearest grocery store, and 19% are more than a</span>
+<span id="cb2-126"><a href="#cb2-126" aria-hidden="true" tabindex="-1"></a>mile. The median cell in Ward 1 is 380 metres away. In Ward 8 it is 1,440.</span>
+<span id="cb2-127"><a href="#cb2-127" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-128"><a href="#cb2-128" aria-hidden="true" tabindex="-1"></a><span class="al">![](figures/grocery_distance.png)</span></span>
+<span id="cb2-129"><a href="#cb2-129" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-130"><a href="#cb2-130" aria-hidden="true" tabindex="-1"></a>**Heat follows canopy, and canopy follows income.** Across cells, mean air</span>
+<span id="cb2-131"><a href="#cb2-131" aria-hidden="true" tabindex="-1"></a>temperature and tree canopy correlate at -0.68. Ward 3 has a median canopy of</span>
+<span id="cb2-132"><a href="#cb2-132" aria-hidden="true" tabindex="-1"></a>52% and a median summer air temperature of 33.6 C. Ward 1 has 16% canopy and</span>
+<span id="cb2-133"><a href="#cb2-133" aria-hidden="true" tabindex="-1"></a>35.5 C. The city's own heat sensitivity index correlates at 0.64 with the share</span>
+<span id="cb2-134"><a href="#cb2-134" aria-hidden="true" tabindex="-1"></a>of residents who are Black. Between 2011 and 2020, 472 cells lost more than</span>
+<span id="cb2-135"><a href="#cb2-135" aria-hidden="true" tabindex="-1"></a>five percentage points of canopy.</span>
+<span id="cb2-136"><a href="#cb2-136" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-137"><a href="#cb2-137" aria-hidden="true" tabindex="-1"></a><span class="al">![](figures/heat_sensitivity.png)</span></span>
+<span id="cb2-138"><a href="#cb2-138" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-139"><a href="#cb2-139" aria-hidden="true" tabindex="-1"></a>**The regions have a long memory.** In 1940 the median cell was 0% non-white.</span>
+<span id="cb2-140"><a href="#cb2-140" aria-hidden="true" tabindex="-1"></a>By 1970 it was 81%. The median cell was 70% Black in 2000, 67% in 2010, and</span>
+<span id="cb2-141"><a href="#cb2-141" aria-hidden="true" tabindex="-1"></a>49% in 2020. The 2000-2020 change is close to a mirror image of 1940-1970.</span>
+<span id="cb2-142"><a href="#cb2-142" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-143"><a href="#cb2-143" aria-hidden="true" tabindex="-1"></a>Cell values are area-weighted from tracts, so the medians above describe</span>
+<span id="cb2-144"><a href="#cb2-144" aria-hidden="true" tabindex="-1"></a>land, not people.</span>
+<span id="cb2-145"><a href="#cb2-145" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-146"><a href="#cb2-146" aria-hidden="true" tabindex="-1"></a><span class="fu">## Interactive explorer</span></span>
+<span id="cb2-147"><a href="#cb2-147" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-148"><a href="#cb2-148" aria-hidden="true" tabindex="-1"></a>Grocery stores, active and cancelled liquor licences, and four tract</span>
+<span id="cb2-149"><a href="#cb2-149" aria-hidden="true" tabindex="-1"></a>choropleths. The filters drive both the map and the table.</span>
+<span id="cb2-150"><a href="#cb2-150" aria-hidden="true" tabindex="-1"></a><span class="co">[</span><span class="ot">Open full screen</span><span class="co">](explorer/index.html)</span>.</span>
+<span id="cb2-151"><a href="#cb2-151" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-152"><a href="#cb2-152" aria-hidden="true" tabindex="-1"></a><span class="in">```{=html}</span></span>
+<span id="cb2-153"><a href="#cb2-153" aria-hidden="true" tabindex="-1"></a><span class="in">&lt;iframe src="explorer/index.html" width="100%" height="900" style="border:1px solid #ddd; border-radius:6px"&gt;&lt;/iframe&gt;</span></span>
+<span id="cb2-154"><a href="#cb2-154" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb2-155"><a href="#cb2-155" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-156"><a href="#cb2-156" aria-hidden="true" tabindex="-1"></a><span class="fu">## Downloads</span></span>
+<span id="cb2-157"><a href="#cb2-157" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-158"><a href="#cb2-158" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span><span class="co">[</span><span class="ot">Cluster packet</span><span class="co">](downloads/cluster_packet.pdf)</span>, 9 pages: the five cluster systems with centroid tables</span>
+<span id="cb2-159"><a href="#cb2-159" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span><span class="co">[</span><span class="ot">Neighborhood cards</span><span class="co">](downloads/neighborhood_cards.pdf)</span>, 5 pages: profile cards for five central-DC neighborhoods</span>
+<span id="cb2-160"><a href="#cb2-160" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span><span class="co">[</span><span class="ot">Heat and poverty packet</span><span class="co">](downloads/heat_poverty_packet.pdf)</span>, 10 pages: scatter plots by ward and tract</span>
+<span id="cb2-161"><a href="#cb2-161" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span><span class="co">[</span><span class="ot">Human Geography packet</span><span class="co">](https://github.com/go-vols-baby/dc-food-access/blob/main/paper/cluster_packets/main_packet.pdf)</span>, 59 pages, 34 MB: one map and one table per variable, hosted on GitHub</span>
+<span id="cb2-162"><a href="#cb2-162" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-163"><a href="#cb2-163" aria-hidden="true" tabindex="-1"></a>Built in R with sf, tidyverse, tidycensus, leaflet and Quarto.</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button" data-in-quarto-modal=""><i class="bi"></i></button></div>
 </div></div></div></div></div>
 </div> <!-- /content -->
 

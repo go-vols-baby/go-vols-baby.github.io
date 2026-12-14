@@ -4,7 +4,7 @@
     "href": "projects.html",
     "title": "Projects",
     "section": "",
-    "text": "DC Food Access, Heat, and the Federal Workforce\n\n\n\n\n\n\n\n\nApr 29, 2026\n\n\n\n\n\nNo matching items"
+    "text": "The Human Geography of DC on a 100-metre Hex Grid\n\n\n5,336 hexagonal cells, 13 public data sources, five clustering methods. Do the city’s familiar regions fall out of the data on their own?\n\n\n\n\n\nDec 14, 2026\n\n\n\n\n\nNo matching items"
   },
   {
     "objectID": "posts/hello/index.html",
@@ -51,8 +51,50 @@
   {
     "objectID": "projects/dc-food-access/index.html",
     "href": "projects/dc-food-access/index.html",
-    "title": "DC Food Access, Heat, and the Federal Workforce",
+    "title": "The Human Geography of DC on a 100-metre Hex Grid",
     "section": "",
-    "text": "An interactive exploration of food access in Washington, DC — layering grocery store locations, store hours, urban heat islands, transit coverage, demographics, and the downstream effects of federal workforce reductions on DC’s food and restaurant landscape.\nWork in progress."
+    "text": "Washington, DC has a mental map that most residents carry around: wealthy Upper Northwest, a hot downtown core, a Black middle class in the Northeast, and everything east of the Anacostia River. This project asks whether that map falls out of public data on its own, without drawing any of the lines by hand.\nIt does. Five different clustering methods, run on a grid of 5,336 small cells, recover the same handful of regions.\nCode on GitHub: go-vols-baby/dc-food-access."
+  },
+  {
+    "objectID": "projects/dc-food-access/index.html#the-grid",
+    "href": "projects/dc-food-access/index.html#the-grid",
+    "title": "The Human Geography of DC on a 100-metre Hex Grid",
+    "section": "The grid",
+    "text": "The grid\nThe unit of analysis is a hexagon with a 100-metre apothem, about 2.6 hectares. There are 5,336 of them covering the District. Every layer is pushed onto this grid: tract-level variables by area-weighted interpolation, point layers by nearest-feature distance and counts within walking range, rasters by cell mean. The result is one table, 5,336 rows by 62 columns.\n\n\n\n\n\n\nNoteHow the grid is built\n\n\n\n\n\nlibrary(sf); library(tidyverse)\n\nwards &lt;- read_sf(\"data/spatial/wards_2022.geojson\") |&gt; st_transform(26985)\ndc    &lt;- st_union(wards) |&gt; st_make_valid()\n\nhex &lt;- st_make_grid(dc, cellsize = 200, square = FALSE) |&gt;\n  st_sf(cell_id = seq_along(_), geometry = _) |&gt;\n  st_filter(dc, .predicate = st_intersects)\n\nacs_cell &lt;- st_interpolate_aw(acs[acs_vars], hex, extensive = FALSE)\nd_grocery &lt;- st_distance(st_centroid(hex),\n                         grocery[st_nearest_feature(st_centroid(hex), grocery), ],\n                         by_element = TRUE)\n\n\n\nThe 13 sources:\n\n\n\n\n\n\n\nSource\nWhat it contributes\n\n\n\n\nDC Open Data\ngrocery stores, farmers markets, pharmacies, liquor licences, wards, Metro stations, bus stops, tree canopy, water, neighborhood clusters\n\n\nDC Heat Sensitivity Exposure Index 2018\nheat index, air temperature, impervious surface, tree cover\n\n\nCensus ACS 2019-2023\nincome, poverty, race, vehicle access, SNAP\n\n\nDecennial Census 2000, 2010, 2020\nrace by tract over time\n\n\nGWU Center for Washington Area Studies\nblock-level census, 1940-1970\n\n\nMapping Inequality\n1937 HOLC grades\n\n\nUSGS 3DEP\nelevation, slope, ruggedness\n\n\nNLCD\nimpervious surface 2001-2021\n\n\nNOAA GHCN-Daily\ndaily temperature, 1941-2025\n\n\nPRISM\nmonthly precipitation, 1981-2025\n\n\nUSDA Food Access Research Atlas\nlow-access tract flags\n\n\nOpenStreetMap\nfood points\n\n\nDC DCRA\nbusiness licences"
+  },
+  {
+    "objectID": "projects/dc-food-access/index.html#five-typologies",
+    "href": "projects/dc-food-access/index.html#five-typologies",
+    "title": "The Human Geography of DC on a 100-metre Hex Grid",
+    "section": "Five typologies",
+    "text": "Five typologies\nEach clustering run uses a different slice of the table. The maps below carry no hand-drawn boundaries beyond the ward outlines; the colours are the cluster assignments. Names were given after the fact, from where each cluster sits.\nPhysical microclimates. k-means on elevation, slope, canopy, impervious surface, air temperature and the urban heat island index. Four physical zones come out: the Upper Northwest ridge, the Rock Creek corridor, the downtown core, and the riverbottom, with a transitional mid-city band.\n\nAccess. k-means on distance to grocery, Metro, bus, pharmacy and farmers market, plus counts within 500 and 800 metres. A central spine with everything close, an inner ring, and a far-east band where the nearest grocery store is 1.45 km away at the median.\n\nDemographics. k-means on income, poverty, vehicle access, SNAP receipt, race composition and density. This is the map residents already know.\n\n\n\n\nRegion\nCells\nMedian income\nPoverty\nCanopy\nAir temp\n\n\n\n\nUpper Northwest\n872\n$231,000\n4%\n55%\n33.1 C\n\n\nInner West\n1,283\n$144,000\n8%\n30%\n34.7 C\n\n\nNorth Central\n384\n$104,000\n14%\n30%\n35.4 C\n\n\nNortheast\n710\n$99,000\n10%\n34%\n34.6 C\n\n\nEast of the River\n1,172\n$57,000\n25%\n33%\n34.4 C\n\n\n\nCombined. Principal components over all three feature sets, then HDBSCAN. Density-based clustering is conservative: it separates the Federal Mall and riverfront from everything else and leaves most of the city as one class plus noise.\n\nHierarchical. Ward-linkage agglomerative clustering on the same combined features, cut at five. It recovers the demographic regions and adds a Federal Core class that k-means absorbs into its neighbours.\n\nA sixth method, spatially constrained SKATER clustering, is written but not run. Its minimum spanning tree is too slow on the full grid."
+  },
+  {
+    "objectID": "projects/dc-food-access/index.html#composite-burden",
+    "href": "projects/dc-food-access/index.html#composite-burden",
+    "title": "The Human Geography of DC on a 100-metre Hex Grid",
+    "section": "Composite burden",
+    "text": "Composite burden\nBefore the hex grid, the project scored every census tract on four things: heat sensitivity, poverty rate, distance to the nearest grocery store, and the share of households without a vehicle. Each is rescaled to 0-1 and the four are averaged. The worst tracts are in Wards 7 and 8 and along the Anacostia."
+  },
+  {
+    "objectID": "projects/dc-food-access/index.html#what-the-grid-says",
+    "href": "projects/dc-food-access/index.html#what-the-grid-says",
+    "title": "The Human Geography of DC on a 100-metre Hex Grid",
+    "section": "What the grid says",
+    "text": "What the grid says\nGrocery access is a distance problem east of the river. 55% of cells are more than 800 metres from the nearest grocery store, and 19% are more than a mile. The median cell in Ward 1 is 380 metres away. In Ward 8 it is 1,440.\n\nHeat follows canopy, and canopy follows income. Across cells, mean air temperature and tree canopy correlate at -0.68. Ward 3 has a median canopy of 52% and a median summer air temperature of 33.6 C. Ward 1 has 16% canopy and 35.5 C. The city’s own heat sensitivity index correlates at 0.64 with the share of residents who are Black. Between 2011 and 2020, 472 cells lost more than five percentage points of canopy.\n\nThe regions have a long memory. In 1940 the median cell was 0% non-white. By 1970 it was 81%. The median cell was 70% Black in 2000, 67% in 2010, and 49% in 2020. The 2000-2020 change is close to a mirror image of 1940-1970.\nCell values are area-weighted from tracts, so the medians above describe land, not people."
+  },
+  {
+    "objectID": "projects/dc-food-access/index.html#interactive-explorer",
+    "href": "projects/dc-food-access/index.html#interactive-explorer",
+    "title": "The Human Geography of DC on a 100-metre Hex Grid",
+    "section": "Interactive explorer",
+    "text": "Interactive explorer\nGrocery stores, active and cancelled liquor licences, and four tract choropleths. The filters drive both the map and the table. Open full screen."
+  },
+  {
+    "objectID": "projects/dc-food-access/index.html#downloads",
+    "href": "projects/dc-food-access/index.html#downloads",
+    "title": "The Human Geography of DC on a 100-metre Hex Grid",
+    "section": "Downloads",
+    "text": "Downloads\n\nCluster packet, 9 pages: the five cluster systems with centroid tables\nNeighborhood cards, 5 pages: profile cards for five central-DC neighborhoods\nHeat and poverty packet, 10 pages: scatter plots by ward and tract\nHuman Geography packet, 59 pages, 34 MB: one map and one table per variable, hosted on GitHub\n\nBuilt in R with sf, tidyverse, tidycensus, leaflet and Quarto."
   }
 ]
